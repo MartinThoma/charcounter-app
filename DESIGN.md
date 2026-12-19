@@ -10,7 +10,9 @@ numbering, it reserves room for a counter of d digits and repacks with d + 1 dig
 10^d posts or more. `generateLoremIpsum` builds sentences from a
 Latin word list that has a word of every length from 1 to 13, so an exact character count can
 always end in a whole word and a period; it takes `random` as a parameter for reproducible tests.
-UI wiring in `src/main.js`.
+UI wiring in `src/main.js`. The manifest's `share_target` sends shared text to `./?title=…&text=…&url=…`
+(GET, so the service worker serves it from the cache offline); `getSharedText` reads it, and
+`main.js` removes the query string with `history.replaceState`.
 
 Languages (UX-06): `main.js` picks the language once at start with `detectLanguage()`
 (`src/i18n.js`), merges the generic texts (`src/pwa-messages.js`) with the app's own

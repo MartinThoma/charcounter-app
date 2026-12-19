@@ -31,6 +31,10 @@ without an account, an ad or sending the text anywhere.
     the limit. A text that fits one post is never numbered.
   - Every post shows its length and has a Copy button.
 - "Clear" empties the text, with Undo.
+- Installed, the app is a share target (Android, ChromeOS; iOS has none): text shared with it
+  replaces the text, with Undo, also offline. Title, text and link are joined by blank lines,
+  each only once (a link that is already in the text is not added again). The shared text does
+  not stay in the address, so a reload does not bring it back.
 - "Lorem ipsum" opens a generator: an amount and a unit (words, sentences, paragraphs, or exactly
   that many characters), then "Insert" (at the cursor, replacing a selection, separated from the
   text around it by a space, or a blank line for paragraphs) or "Replace text". Both can be undone

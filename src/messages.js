@@ -23,6 +23,7 @@ export const MESSAGES = {
     postCopied: "Post {number} copied",
     copyFailed: "Could not copy. Select the text and copy it by hand.",
     textCleared: "Text cleared",
+    textShared: "Shared text received",
     undo: "Undo",
     loremDescription:
       "Placeholder text in Latin, starting with “Lorem ipsum dolor sit amet”. A number of characters is met exactly.",
@@ -61,6 +62,7 @@ export const MESSAGES = {
     postCopied: "Beitrag {number} kopiert",
     copyFailed: "Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.",
     textCleared: "Text geleert",
+    textShared: "Geteilten Text erhalten",
     undo: "Rückgängig",
     loremDescription:
       "Platzhaltertext auf Latein, beginnend mit „Lorem ipsum dolor sit amet“. Eine Anzahl Zeichen wird genau eingehalten.",
@@ -99,6 +101,7 @@ export const MESSAGES = {
     postCopied: "Publication {number} copiée",
     copyFailed: "Impossible de copier. Sélectionnez le texte et copiez-le à la main.",
     textCleared: "Texte effacé",
+    textShared: "Texte partagé reçu",
     undo: "Annuler",
     loremDescription:
       "Texte de remplissage en latin, commençant par «\u00a0Lorem ipsum dolor sit amet\u00a0». " +
@@ -138,6 +141,7 @@ export const MESSAGES = {
     postCopied: "Publicación {number} copiada",
     copyFailed: "No se pudo copiar. Selecciona el texto y cópialo a mano.",
     textCleared: "Texto borrado",
+    textShared: "Texto compartido recibido",
     undo: "Deshacer",
     loremDescription:
       "Texto de relleno en latín que empieza con «Lorem ipsum dolor sit amet». Un número de caracteres se cumple exactamente.",
@@ -176,6 +180,7 @@ export const MESSAGES = {
     postCopied: "Postingan {number} disalin",
     copyFailed: "Tidak dapat menyalin. Pilih teks lalu salin secara manual.",
     textCleared: "Teks dihapus",
+    textShared: "Teks yang dibagikan diterima",
     undo: "Urungkan",
     loremDescription:
       "Teks pengisi dalam bahasa Latin, diawali dengan “Lorem ipsum dolor sit amet”. Jumlah karakter dipenuhi dengan tepat.",
@@ -215,6 +220,7 @@ export const MESSAGES = {
     postCopied: "已复制第 {number} 条帖子",
     copyFailed: "无法复制。请选中文本后手动复制。",
     textCleared: "文本已清空",
+    textShared: "已收到分享的文本",
     undo: "撤销",
     loremDescription: "拉丁文占位文本，以“Lorem ipsum dolor sit amet”开头。字符数会精确满足。",
     loremAmount: "数量",

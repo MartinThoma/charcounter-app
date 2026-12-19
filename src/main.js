@@ -9,6 +9,7 @@ import {
   insertIntoText,
   LOREM_UNITS,
   parseState,
+  getSharedText,
   PLATFORMS,
   splitIntoPosts,
 } from "./model.js";
@@ -119,13 +120,18 @@ $("posts").addEventListener("click", (event) => {
   const button = event.target.closest("[data-copy]");
   if (button) copyPost(Number(button.dataset.copy));
 });
-/** Replaces the whole text, with an Undo in a toast that says `message`. */
-function replaceTextWithUndo(text, message, cursor = text.length) {
+/**
+ * Replaces the whole text, with an Undo in a toast that says `message`. `focus` puts the cursor
+ * at `cursor` (not for shared text, where the keyboard popping up would only be in the way).
+ */
+function replaceTextWithUndo(text, message, cursor = text.length, focus = true) {
   const previous = state.text;
   $("text").value = text;
   changeState({ text });
-  $("text").focus();
-  $("text").setSelectionRange(cursor, cursor);
+  if (focus) {
+    $("text").focus();
+    $("text").setSelectionRange(cursor, cursor);
+  }
   showToast(message, {
     action: {
       label: say("undo"),
@@ -190,6 +196,14 @@ install = startInstallButton({
 });
 
 render();
+
+// Text shared from another app (manifest share_target) replaces the text, with Undo. The query
+// string goes away, so a reload does not bring the shared text back.
+const shared = getSharedText(location.search);
+if (shared !== null) {
+  history.replaceState(null, "", location.pathname + location.hash);
+  replaceTextWithUndo(shared, say("textShared"), shared.length, false);
+}
 requestAnimationFrame(() => document.documentElement.classList.add("ready"));
 // For the browser test and debugging; not used by the app itself.
 window.app = { getState: () => state, getStats: () => calculateStats(state.text), getPosts: () => posts, language: LANGUAGE };

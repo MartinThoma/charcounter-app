@@ -121,6 +121,16 @@ try {
   await inserted.locator("button").click();
   await waitForText("#stat-characters", "280"); // Undo restores the text
 
+  logStep("feature: text shared from another app replaces the text, also offline; Undo brings the old one back");
+  const beforeShare = await getText();
+  await context.setOffline(true);
+  await page.goto(`${base}?title=Shared&text=Hello%20from%20another%20app.`);
+  assert.equal(await page.inputValue("#text"), "Shared\n\nHello from another app.");
+  assert.equal(await page.evaluate(() => location.search), "", "the shared text leaves the address");
+  await page.locator(".toast", { hasText: "Shared text received" }).locator("button").click();
+  assert.equal(await getText(), beforeShare);
+  await context.setOffline(false);
+
   logStep("offline: reload from the cache and use the feature");
   await context.setOffline(true);
   await page.reload();

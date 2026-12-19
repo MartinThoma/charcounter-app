@@ -290,6 +290,26 @@ export function insertIntoText(text, insertion, start, end, separator = " ") {
   };
 }
 
+// ---------- Sharing ----------
+
+/**
+ * The text another app shared with Char Counter (the share_target of manifest.webmanifest puts
+ * it into the query string as title, text and url), or null. Apps fill these differently: a
+ * browser may send the page's title and its link, or the link inside the text. Each part appears
+ * once, in the order title, text, link, separated by a blank line.
+ */
+export function getSharedText(search) {
+  const params = new URLSearchParams(search);
+  let parts = [];
+  for (const name of ["title", "text", "url"]) {
+    const part = (params.get(name) ?? "").trim();
+    if (!part || parts.some((other) => other.includes(part))) continue;
+    parts = parts.filter((other) => !part.includes(other));
+    parts.push(part);
+  }
+  return parts.length ? parts.join("\n\n") : null;
+}
+
 // ---------- Saved state ----------
 
 /** Fresh state: no text, splitting off. `split` is "off" or a key of PLATFORMS; the lorem ipsum

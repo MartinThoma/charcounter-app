@@ -18,6 +18,8 @@ phones and desktops.
   counter counted against the limit. Each post has a Copy button.
 - **Lorem ipsum** generator: words, sentences, paragraphs or exactly n characters (handy to try
   the 280/300 limits), inserted at the cursor or replacing the text.
+- **Share into it**: once installed on Android or ChromeOS, Char Counter appears in the system's
+  Share menu, so text or a link from any app lands right in the counter.
 - The text and settings are saved as you type.
 - **Install** as an app (button in the top bar): opens in its own window and works without
   internet. Chrome, Edge and Android show their install prompt; on Safari and Firefox the button

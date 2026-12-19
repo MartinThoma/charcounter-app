@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   calculateStats,
   generateLoremIpsum,
+  getSharedText,
   insertIntoText,
   LOREM_UNITS,
   measureForBluesky,
@@ -273,5 +274,21 @@ for (const [id, text, start, end, separator, expected] of [
     const result = insertIntoText(text, "[L]", start, end, separator);
     assert.equal(result.text, expected);
     assert.equal(result.text.slice(result.selectionStart, result.selectionEnd), "[L]");
+  });
+}
+
+for (const [id, search, expected] of [
+  ["text", "?text=Hello%20world.", "Hello world."],
+  ["title-and-link", "?title=Example&url=https%3A%2F%2Fexample.com", "Example\n\nhttps://example.com"],
+  ["link-already-in-text", "?text=Read%20https%3A%2F%2Fexample.com&url=https%3A%2F%2Fexample.com", "Read https://example.com"],
+  ["title-repeated-in-text", "?title=News&text=News%20of%20today", "News of today"],
+  ["all-three", "?title=T&text=Body&url=https%3A%2F%2Fx.co", "T\n\nBody\n\nhttps://x.co"],
+  ["blank-parts-ignored", "?title=%20&text=Hi&url=", "Hi"],
+  ["line-breaks-kept", "?text=One%0ATwo", "One\nTwo"],
+  ["nothing-shared", "", null],
+  ["other-query-only", "?utm_source=x", null],
+]) {
+  test(`Text shared from another app is read from the query string: ${id}`, () => {
+    assert.equal(getSharedText(search), expected);
   });
 }
