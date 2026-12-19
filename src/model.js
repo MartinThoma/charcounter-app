@@ -174,10 +174,10 @@ const LOREM_WORDS = (
 // Caps keep the largest text near 10,000 characters (about 35 posts on X), so counting and
 // splitting it still keep up with typing.
 export const LOREM_UNITS = {
-  words: { label: "words", max: 1_500 },
-  sentences: { label: "sentences", max: 150 },
-  paragraphs: { label: "paragraphs", max: 20 },
-  characters: { label: "characters", max: 10_000 },
+  words: { max: 1_500 },
+  sentences: { max: 150 },
+  paragraphs: { max: 20 },
+  characters: { max: 10_000 },
 };
 
 /**

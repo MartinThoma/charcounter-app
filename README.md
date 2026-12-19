@@ -23,6 +23,8 @@ phones and desktops.
   internet. Chrome, Edge and Android show their install prompt; on Safari and Firefox the button
   explains the steps.
 - **Version and updates**: the same button shows which version runs and whether it is the latest.
+- **In your language**: English, German, French, Spanish, Indonesian or Chinese (Simplified),
+  following the browser's language settings; English for any other language.
 - Light and dark mode, phone to desktop.
 
 ## Development

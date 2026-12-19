@@ -1,6 +1,8 @@
 // Entry point: wires the app's UI to its model, and the generic install and update modules.
 
+import { applyLanguage, detectLanguage, formatMessage } from "./i18n.js";
 import { startInstallButton } from "./install.js";
+import { MESSAGES } from "./messages.js";
 import {
   calculateStats,
   generateLoremIpsum,
@@ -10,12 +12,26 @@ import {
   PLATFORMS,
   splitIntoPosts,
 } from "./model.js";
+import { PWA_MESSAGES } from "./pwa-messages.js";
 import { showToast } from "./toast.js";
 import { describeVersion, startUpdates } from "./update.js";
+import { APP_NAME } from "./version.js";
 
 const STORAGE_KEY = "char-counter";
 const $ = (id) => document.getElementById(id);
-const numberFormat = new Intl.NumberFormat();
+
+// The browser's preferred language if the app has it, else English (UX-06).
+const LANGUAGE = detectLanguage(Object.keys(MESSAGES));
+const TEXTS = { ...PWA_MESSAGES.en, ...PWA_MESSAGES[LANGUAGE], ...MESSAGES[LANGUAGE] };
+const say = (key, values) => formatMessage(TEXTS[key], values, LANGUAGE);
+const numberFormat = new Intl.NumberFormat(LANGUAGE);
+const UNIT_AMOUNTS = {
+  words: "amountWords",
+  sentences: "amountSentences",
+  paragraphs: "amountParagraphs",
+  characters: "amountCharacters",
+};
+applyLanguage(LANGUAGE, TEXTS, { app: APP_NAME });
 
 let state = parseState(localStorage.getItem(STORAGE_KEY));
 let posts = [];
@@ -41,7 +57,7 @@ function render() {
   for (const [key, platform] of Object.entries(PLATFORMS)) {
     const length = platform.measure(text);
     const fit = $(`fit-${key}`);
-    fit.textContent = `${numberFormat.format(length)}/${platform.limit}`;
+    fit.textContent = `${numberFormat.format(length)}/${numberFormat.format(platform.limit)}`;
     fit.classList.toggle("over", length > platform.limit);
   }
 
@@ -60,7 +76,7 @@ function renderPosts() {
   }
   posts = splitIntoPosts(state.text, { ...platform, numbering: state.numbering });
   $("posts-title").textContent =
-    posts.length === 0 ? `No posts yet` : `${posts.length} ${posts.length === 1 ? "post" : "posts"} for ${platform.name}`;
+    posts.length === 0 ? say("postsNone") : say("postsCount", { count: posts.length, platform: platform.name });
   $("posts").replaceChildren(...posts.map((post, index) => createPostItem(post, index, platform)));
 }
 
@@ -73,13 +89,14 @@ function createPostItem(post, index, platform) {
   const footer = document.createElement("div");
   footer.className = "post-meta";
   const length = document.createElement("span");
-  length.textContent = `${index + 1} · ${platform.measure(post)}/${platform.limit}`;
+  length.textContent = `${index + 1} · ${numberFormat.format(platform.measure(post))}/${numberFormat.format(platform.limit)}`;
   const copy = document.createElement("button");
   copy.type = "button";
   copy.className = "button small";
   copy.dataset.copy = String(index);
-  copy.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span>';
-  copy.setAttribute("aria-label", `Copy post ${index + 1}`);
+  copy.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg><span></span>';
+  copy.querySelector("span").textContent = say("copy");
+  copy.setAttribute("aria-label", say("copyPost", { number: index + 1 }));
   footer.append(length, copy);
   item.append(body, footer);
   return item;
@@ -88,9 +105,9 @@ function createPostItem(post, index, platform) {
 async function copyPost(index) {
   try {
     await navigator.clipboard.writeText(posts[index]);
-    showToast(`Post ${index + 1} copied`, { duration: 2000 });
+    showToast(say("postCopied", { number: index + 1 }), { duration: 2000 });
   } catch {
-    showToast("Could not copy. Select the text and copy it by hand.", { error: true });
+    showToast(say("copyFailed"), { error: true });
   }
 }
 
@@ -111,7 +128,7 @@ function replaceTextWithUndo(text, message, cursor = text.length) {
   $("text").setSelectionRange(cursor, cursor);
   showToast(message, {
     action: {
-      label: "Undo",
+      label: say("undo"),
       run: () => {
         $("text").value = previous;
         changeState({ text: previous });
@@ -120,7 +137,7 @@ function replaceTextWithUndo(text, message, cursor = text.length) {
   });
 }
 
-$("clear").addEventListener("click", () => replaceTextWithUndo("", "Text cleared"));
+$("clear").addEventListener("click", () => replaceTextWithUndo("", say("textCleared")));
 
 function updateLoremLimit() {
   $("lorem-count").max = String(LOREM_UNITS[$("lorem-unit").value].max);
@@ -141,15 +158,15 @@ $("lorem-dialog").addEventListener("close", () => {
   const unit = $("lorem-unit").value;
   state = { ...state, loremCount: count, loremUnit: unit };
   const lorem = generateLoremIpsum({ count, unit });
-  const amount = `${numberFormat.format(count)} ${LOREM_UNITS[unit].label}`;
+  const amount = say(UNIT_AMOUNTS[unit], { count });
   if (action === "replace") {
-    replaceTextWithUndo(lorem, `Replaced with ${amount}`);
+    replaceTextWithUndo(lorem, say("loremReplaced", { amount }));
     return;
   }
   const field = $("text");
   const separator = unit === "paragraphs" ? "\n\n" : " ";
   const result = insertIntoText(state.text, lorem, field.selectionStart, field.selectionEnd, separator);
-  replaceTextWithUndo(result.text, `Inserted ${amount}`, result.selectionEnd);
+  replaceTextWithUndo(result.text, say("loremInserted", { amount }), result.selectionEnd);
 });
 
 let install = null;
@@ -159,13 +176,20 @@ const updates = startUpdates({
   confirmLoss: () => true,
   onChange: (status) => {
     install?.refresh();
-    $("version").textContent = `Version ${describeVersion(status.current)}`;
+    $("version").textContent = say("footerVersion", { version: describeVersion(status.current, TEXTS) });
   },
   toast: showToast,
+  messages: TEXTS,
 });
-install = startInstallButton({ button: $("install"), dialog: $("install-dialog"), toast: showToast, updates });
+install = startInstallButton({
+  button: $("install"),
+  dialog: $("install-dialog"),
+  toast: showToast,
+  updates,
+  messages: TEXTS,
+});
 
 render();
 requestAnimationFrame(() => document.documentElement.classList.add("ready"));
 // For the browser test and debugging; not used by the app itself.
-window.app = { getState: () => state, getStats: () => calculateStats(state.text), getPosts: () => posts };
+window.app = { getState: () => state, getStats: () => calculateStats(state.text), getPosts: () => posts, language: LANGUAGE };

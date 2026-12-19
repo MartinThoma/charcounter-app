@@ -34,25 +34,25 @@
 
   <main class="app">
     <div class="editor-head">
-      <label for="text">Text</label>
+      <label for="text" data-i18n="textLabel">Text</label>
       <div class="editor-actions">
         <button type="button" class="button ghost small" id="lorem">Lorem ipsum</button>
-        <button type="button" class="button ghost small" id="clear">Clear</button>
+        <button type="button" class="button ghost small" id="clear" data-i18n="clear">Clear</button>
       </div>
     </div>
     <textarea id="text" class="editor" spellcheck="true" autocomplete="off"
-              placeholder="Type or paste your text here…"></textarea>
+              placeholder="Type or paste your text here…" data-i18n-placeholder="textPlaceholder"></textarea>
 
     <dl class="stats">
-      <div><dt>Characters</dt><dd id="stat-characters">0</dd></div>
-      <div><dt>Without spaces</dt><dd id="stat-non-whitespace">0</dd></div>
-      <div><dt>Words</dt><dd id="stat-words">0</dd></div>
-      <div><dt>Sentences</dt><dd id="stat-sentences">0</dd></div>
+      <div><dt data-i18n="statCharacters">Characters</dt><dd id="stat-characters">0</dd></div>
+      <div><dt data-i18n="statNonWhitespace">Without spaces</dt><dd id="stat-non-whitespace">0</dd></div>
+      <div><dt data-i18n="statWords">Words</dt><dd id="stat-words">0</dd></div>
+      <div><dt data-i18n="statSentences">Sentences</dt><dd id="stat-sentences">0</dd></div>
     </dl>
 
     <fieldset class="segmented" id="split">
-      <legend>Split into posts for</legend>
-      <label><input type="radio" name="split" value="off" checked><span>Off</span></label>
+      <legend data-i18n="splitLegend">Split into posts for</legend>
+      <label><input type="radio" name="split" value="off" checked><span data-i18n="splitOff">Off</span></label>
       <label><input type="radio" name="split" value="x"><span>X <small id="fit-x">0/280</small></span></label>
       <label><input type="radio" name="split" value="bluesky"><span>Bluesky <small id="fit-bluesky">0/300</small></span></label>
     </fieldset>
@@ -60,7 +60,7 @@
     <section class="posts" id="posts-section" aria-labelledby="posts-title" hidden>
       <div class="posts-head">
         <h2 id="posts-title">Posts</h2>
-        <label class="check"><input type="checkbox" id="numbering"> Number posts (1/3)</label>
+        <label class="check"><input type="checkbox" id="numbering"> <span data-i18n="numberPosts">Number posts (1/3)</span></label>
       </div>
       <ol id="posts" class="post-list"></ol>
     </section>
@@ -72,23 +72,23 @@
     <form method="dialog" id="lorem-form">
       <header>
         <h2 id="lorem-title">Lorem ipsum</h2>
-        <button class="button ghost icon-only" value="close" formnovalidate title="Close"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="label">Close</span></button>
+        <button class="button ghost icon-only" value="close" formnovalidate title="Close" data-i18n-title="dialogClose"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="label" data-i18n="dialogClose">Close</span></button>
       </header>
-      <p>Placeholder text in Latin, starting with “Lorem ipsum dolor sit amet”. A number of characters is met exactly.</p>
+      <p data-i18n="loremDescription">Placeholder text in Latin, starting with “Lorem ipsum dolor sit amet”. A number of characters is met exactly.</p>
       <div class="lorem-amount">
-        <label for="lorem-count" class="visually-hidden">Amount</label>
+        <label for="lorem-count" class="visually-hidden" data-i18n="loremAmount">Amount</label>
         <input type="number" id="lorem-count" name="count" inputmode="numeric" min="1" max="1000" step="1" required>
-        <label for="lorem-unit" class="visually-hidden">Unit</label>
+        <label for="lorem-unit" class="visually-hidden" data-i18n="loremUnit">Unit</label>
         <select id="lorem-unit" name="unit">
-          <option value="words">words</option>
-          <option value="sentences">sentences</option>
-          <option value="paragraphs">paragraphs</option>
-          <option value="characters">characters</option>
+          <option value="words" data-i18n="unitWords">words</option>
+          <option value="sentences" data-i18n="unitSentences">sentences</option>
+          <option value="paragraphs" data-i18n="unitParagraphs">paragraphs</option>
+          <option value="characters" data-i18n="unitCharacters">characters</option>
         </select>
       </div>
       <div class="row end">
-        <button class="button" value="replace">Replace text</button>
-        <button class="button primary" value="insert">Insert</button>
+        <button class="button" value="replace" data-i18n="loremReplace">Replace text</button>
+        <button class="button primary" value="insert" data-i18n="loremInsert">Insert</button>
       </div>
     </form>
   </dialog>
@@ -97,23 +97,23 @@
     <form method="dialog">
       <header>
         <h2 id="install-title">Char Counter</h2>
-        <button class="button ghost icon-only" value="close" title="Close"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="label">Close</span></button>
+        <button class="button ghost icon-only" value="close" title="Close" data-i18n-title="dialogClose"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="label" data-i18n="dialogClose">Close</span></button>
       </header>
-      <h3>Version</h3>
-      <p>This is version <b data-version-current></b>.</p>
+      <h3 data-i18n="dialogVersion">Version</h3>
+      <p><span data-i18n="dialogThisIsVersion">This is version</span> <b data-version-current></b></p>
       <p class="status-line" data-version-status data-state="checking"><svg aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
       <div class="row">
         <button type="button" class="button small primary" data-update-now hidden>Update now</button>
-        <button type="button" class="button small" data-check-again>Check again</button>
+        <button type="button" class="button small" data-check-again data-i18n="dialogCheckAgain">Check again</button>
       </div>
       <div data-install-section>
-        <h3>Install</h3>
-        <p>Installed, Char Counter opens in its own window like any other app and works without an internet connection.</p>
-        <p><button type="button" class="button small primary" data-install-now hidden>Install now</button></p>
+        <h3 data-i18n="dialogInstall">Install</h3>
+        <p data-i18n="dialogInstallIntro">Installed, Char Counter opens in its own window like any other app and works without an internet connection.</p>
+        <p><button type="button" class="button small primary" data-install-now hidden data-i18n="dialogInstallNow">Install now</button></p>
         <p data-install-steps></p>
       </div>
       <p class="status-line" data-offline-status data-state="pending"><svg aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
-      <div class="row end"><button class="button" value="close">Close</button></div>
+      <div class="row end"><button class="button" value="close" data-i18n="dialogClose">Close</button></div>
     </form>
   </dialog>
 </body>

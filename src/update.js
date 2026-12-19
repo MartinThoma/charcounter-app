@@ -9,8 +9,20 @@
 //     installs a new service worker, which then fetches the files of exactly that build (sw.js);
 //   - switches to it right away while no work is open, and otherwise tells the user and waits;
 //   - answers "what runs here, what is the latest?" for the version dialog.
+// Its texts are UPDATE_MESSAGES; an app in another language passes its own (i18n.js, UX-06).
 
+import { formatMessage } from "./i18n.js";
 import { APP_NAME, VERSION } from "./version.js";
+
+/** The texts this module shows, in English. {app} is the app's name. */
+export const UPDATE_MESSAGES = {
+  versionWithBuild: "{version} (build {build})",
+  offlineReady: "{app} now works offline.",
+  updateReady: "A new version of {app} is ready.",
+  updateAction: "Update",
+  updateDownloading: "Downloading the new version of {app}…",
+  updateFailed: "The new version could not be downloaded. Check the connection and try again.",
+};
 
 const MANIFEST_URL = new URL("../asset-manifest.js", import.meta.url).href;
 const WORKER_URL = new URL("../sw.js", import.meta.url).href;
@@ -32,14 +44,19 @@ export function compareVersions(current, latest) {
 }
 
 /** "1.2.3 (build abcdef1)", or "1.2.3" when the build is not known. */
-export const describeVersion = ({ app, build }) => (build ? `${app} (build ${build.slice(0, 7)})` : app);
+export function describeVersion({ app, build }, messages = UPDATE_MESSAGES) {
+  return build ? formatMessage(messages.versionWithBuild, { version: app, build: build.slice(0, 7) }) : app;
+}
 
 /**
  * `isBusy()` tells if the user has work open (then nothing reloads without asking),
  * `confirmLoss()` asks before a reload that loses work, `onChange(status)` is called whenever
  * the answer of getStatus() may have changed, `toast(text, options)` shows a message.
+ * `messages` replaces texts of UPDATE_MESSAGES (all of them for another language).
  */
-export function startUpdates({ isBusy = () => false, confirmLoss = () => true, onChange = () => {}, toast }) {
+export function startUpdates({ isBusy = () => false, confirmLoss = () => true, onChange = () => {}, toast, messages = {} }) {
+  const texts = { ...UPDATE_MESSAGES, ...messages };
+  const say = (key) => formatMessage(texts[key], { app: APP_NAME });
   const supported = "serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:";
   const state = { current: { app: VERSION, build: "" }, latest: null, checked: false, waiting: false, updating: false };
   let registration = null;
@@ -101,7 +118,7 @@ export function startUpdates({ isBusy = () => false, confirmLoss = () => true, o
     installing.addEventListener("statechange", () => {
       if (installing.state !== "installed") return;
       if (navigator.serviceWorker.controller) offerUpdate();
-      else toast?.(`${APP_NAME} now works offline.`);
+      else toast?.(say("offlineReady"));
     });
   }
 
@@ -143,9 +160,9 @@ export function startUpdates({ isBusy = () => false, confirmLoss = () => true, o
       activateWorker(registration.waiting);
       return;
     }
-    toast?.(`A new version of ${APP_NAME} is ready.`, {
+    toast?.(say("updateReady"), {
       duration: 60_000,
-      action: { label: "Update", run: () => apply() },
+      action: { label: say("updateAction"), run: () => apply() },
     });
   }
 
@@ -172,7 +189,7 @@ export function startUpdates({ isBusy = () => false, confirmLoss = () => true, o
     }
     state.updating = true;
     notifyChange();
-    const notice = toast?.(`Downloading the new version of ${APP_NAME}…`, { duration: 120_000 });
+    const notice = toast?.(say("updateDownloading"), { duration: 120_000 });
     try {
       if (!registration?.waiting) await check();
       const waiting = registration?.waiting ?? (await waitForInstall());
@@ -192,7 +209,7 @@ export function startUpdates({ isBusy = () => false, confirmLoss = () => true, o
       notice?.remove();
       state.updating = false;
       notifyChange();
-      toast?.("The new version could not be downloaded. Check the connection and try again.", {
+      toast?.(say("updateFailed"), {
         error: true,
         duration: 9000,
       });

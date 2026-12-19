@@ -2,7 +2,7 @@
 
 ## Architecture
 
-Follows the PWA standards 1.0.0 without deviations. App logic in `src/model.js` (no DOM, unit
+Follows the PWA standards 1.1.0 without deviations. App logic in `src/model.js` (no DOM, unit
 tested): the statistics use `Intl.Segmenter` (grapheme, word, sentence); `measureForX` and
 `measureForBluesky` give a text's length as each platform counts it; `splitIntoPosts` packs
 sentences greedily, falling back to words and then characters for pieces that are too long. With
@@ -10,7 +10,13 @@ numbering, it reserves room for a counter of d digits and repacks with d + 1 dig
 10^d posts or more. `generateLoremIpsum` builds sentences from a
 Latin word list that has a word of every length from 1 to 13, so an exact character count can
 always end in a whole word and a period; it takes `random` as a parameter for reproducible tests.
-UI wiring in `src/main.js`. The text and settings are stored in `localStorage`
+UI wiring in `src/main.js`.
+
+Languages (UX-06): `main.js` picks the language once at start with `detectLanguage()`
+(`src/i18n.js`), merges the generic texts (`src/pwa-messages.js`) with the app's own
+(`src/messages.js`), translates the page's `data-i18n` elements, sets `<html lang>`, and passes
+the texts to `startUpdates()` and `startInstallButton()`. Dynamic texts go through `say()`, which
+fills `{placeholders}`, formats numbers and picks plural forms (`Intl.PluralRules`). The text and settings are stored in `localStorage`
 on every change, so `isBusy()` is always false and updates are applied as soon as they are
 downloaded.
 

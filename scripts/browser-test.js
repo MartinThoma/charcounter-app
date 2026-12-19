@@ -28,7 +28,8 @@ const browser = await chromium.launch({
   headless: !process.env.HEADED,
   ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" }),
 });
-const context = await browser.newContext({ viewport: { width: 1024, height: 720 } });
+// English, whatever the machine's language: the steps below check English texts (UX-06).
+const context = await browser.newContext({ locale: "en-US", viewport: { width: 1024, height: 720 } });
 const page = await context.newPage();
 const problems = [];
 page.on("pageerror", (error) => problems.push(`page error: ${error.message}`));
@@ -69,6 +70,7 @@ try {
   });
   await page.click("#install");
   await page.waitForSelector('#install-dialog [data-version-status][data-state="latest"]');
+  assert.equal(await page.isVisible("[data-update-now]"), false, '"Update now" is hidden on the latest version');
   const shown = await page.locator("[data-version-current]").textContent();
   assert.ok(shown.startsWith(`${appVersion} (build `), shown);
   await page.click("[data-install-now]");
@@ -170,6 +172,34 @@ try {
   assert.equal((await page.textContent("[data-update-now]")).trim(), "Update now");
   assert.match(await page.locator("[data-version-current]").textContent(), /build feedfee/);
   await page.keyboard.press("Escape");
+
+  logStep("language: a browser that prefers German gets the whole app in German");
+  server.override = undefined;
+  writeFileSync(manifestPath, realManifest);
+  const german = await browser.newContext({ locale: "de-DE", viewport: { width: 360, height: 740 } });
+  const germanPage = await german.newPage();
+  germanPage.on("pageerror", (error) => problems.push(`page error (de): ${error.message}`));
+  await germanPage.goto(base);
+  assert.equal(await germanPage.getAttribute("html", "lang"), "de");
+  assert.equal((await germanPage.textContent("#install .label")).trim(), "Installieren");
+  assert.equal(await germanPage.textContent("#clear"), "Leeren");
+  assert.equal(await germanPage.getAttribute("#text", "placeholder"), "Text hier eingeben oder einfügen …");
+  await germanPage.fill("#text", "Eins. Zwei.");
+  await germanPage.check('#split input[value="x"]');
+  assert.equal(await germanPage.textContent("#posts-title"), "1 Beitrag für X");
+  await germanPage.click("#lorem");
+  await germanPage.fill("#lorem-count", "1234");
+  await germanPage.selectOption("#lorem-unit", "characters");
+  await germanPage.click('#lorem-dialog button[value="replace"]');
+  await germanPage.locator(".toast", { hasText: "Ersetzt durch 1.234 Zeichen" }).waitFor();
+  assert.equal(await germanPage.textContent("#stat-characters"), "1.234");
+  const germanOverflow = await germanPage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.equal(germanOverflow, 0, "the German page scrolls sideways on a phone");
+  await germanPage.click("#install");
+  await germanPage.waitForSelector('#install-dialog [data-version-status][data-state="latest"]');
+  assert.equal(await germanPage.textContent("#install-dialog [data-version-status] span"), "Du hast die neueste Version.");
+  assert.equal(await germanPage.textContent("#install-dialog [data-check-again]"), "Erneut prüfen");
+  await german.close();
 
   assert.deepEqual(problems, [], "no errors in the console");
   console.log("\nBrowser test passed. Screenshots in docs/.");

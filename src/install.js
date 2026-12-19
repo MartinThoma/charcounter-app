@@ -8,9 +8,52 @@
 // newer one.
 //
 // Markup it expects: see the #install button and #install-dialog in index.html.
+// Its texts are INSTALL_MESSAGES; an app in another language passes its own (i18n.js, UX-06).
 
+import { formatMessage } from "./i18n.js";
 import { APP_NAME } from "./version.js";
-import { describeVersion } from "./update.js";
+import { describeVersion, UPDATE_MESSAGES } from "./update.js";
+
+/** The texts this module shows, in English. {app} is the app's name; steps are HTML. */
+export const INSTALL_MESSAGES = {
+  stepsIos: 'Tap the <b>Share</b> button <span aria-hidden="true">(□↑)</span>, then <b>Add to Home Screen</b>.',
+  stepsMacSafari: "In the menu bar, choose <b>File → Add to Dock</b>.",
+  stepsFirefoxAndroid: 'Open the menu <span aria-hidden="true">(⋮)</span> and choose <b>Add to Home screen</b>.',
+  stepsFirefox:
+    "Firefox on the desktop can't install web apps on most systems. {app} still works offline in " +
+    "this browser after the first visit; just open this address. To install it, open it in Chrome, Edge or Safari.",
+  stepsChromium:
+    "Use the install icon at the right end of the address bar, or the browser menu → <b>Install {app}</b> " +
+    "(on Android: <b>Add to Home screen</b>). If it is already installed, open it from your apps.",
+  stepsInsecure:
+    "Installing and offline use need a secure connection. Open {app} through an " +
+    "<b>https://</b> address, or on this computer through <b>localhost</b>.",
+  statusChecking: "Looking for the latest version…",
+  statusUpdating: "Downloading the new version… {app} reloads when it is ready.",
+  statusLatest: "You have the latest version.",
+  statusUnknown: "Can't reach the server to look for a newer version (offline?).",
+  statusNewerVersion: "A newer version is available: {version}.",
+  statusNewerReady: "A newer version is ready.",
+  buttonInstall: "Install",
+  buttonUpdate: "Update",
+  buttonUpdating: "Updating…",
+  buttonVersion: "v{version}",
+  titleInstall: "Install {app}; version",
+  titleNewer: "A newer version of {app} is available",
+  titleInstalled: "{app} {version}: {note}",
+  noteNewer: "a newer version is available",
+  noteLatest: "this is the latest version",
+  noteChecking: "looking for a newer version",
+  noteUnknown: "can't look for a newer version",
+  updateNow: "Update now",
+  offlineUnavailable: "Offline use is not available on this connection.",
+  offlinePending: "Preparing offline use…",
+  offlineStatusReady: "Ready for offline use on this device.",
+  installedToast: "{app} is installed. Open it from your apps; it works without internet.",
+  notInstalledToast: "Not installed. You can install {app} later with the same button.",
+};
+
+const DEFAULT_MESSAGES = { ...UPDATE_MESSAGES, ...INSTALL_MESSAGES };
 
 /** Which install steps fit this browser: "ios", "mac-safari", "firefox-android", "firefox", "chromium". */
 export function detectPlatform(userAgent = navigator.userAgent, touchPoints = navigator.maxTouchPoints ?? 0) {
@@ -23,28 +66,20 @@ export function detectPlatform(userAgent = navigator.userAgent, touchPoints = na
   return "chromium";
 }
 
+const STEP_KEYS = {
+  ios: "stepsIos",
+  "mac-safari": "stepsMacSafari",
+  "firefox-android": "stepsFirefoxAndroid",
+  firefox: "stepsFirefox",
+  chromium: "stepsChromium",
+};
+
 /** The install steps for a platform of detectPlatform(), as HTML. */
-export function getInstallSteps(platform, appName = APP_NAME) {
-  const steps = {
-    ios: 'Tap the <b>Share</b> button <span aria-hidden="true">(□↑)</span>, then <b>Add to Home Screen</b>.',
-    "mac-safari": "In the menu bar, choose <b>File → Add to Dock</b>.",
-    "firefox-android": 'Open the menu <span aria-hidden="true">(⋮)</span> and choose <b>Add to Home screen</b>.',
-    firefox:
-      `Firefox on the desktop can't install web apps on most systems. ${appName} still works offline in ` +
-      "this browser after the first visit; just open this address. To install it, open it in Chrome, Edge or Safari.",
-    chromium:
-      `Use the install icon at the right end of the address bar, or the browser menu → <b>Install ${appName}</b> ` +
-      "(on Android: <b>Add to Home screen</b>). If it is already installed, open it from your apps.",
-  };
-  return steps[platform];
+export function getInstallSteps(platform, appName = APP_NAME, messages = DEFAULT_MESSAGES) {
+  return formatMessage(messages[STEP_KEYS[platform]], { app: appName });
 }
 
-const STATUS_TEXT = {
-  checking: "Looking for the latest version…",
-  updating: `Downloading the new version… ${APP_NAME} reloads when it is ready.`,
-  latest: "You have the latest version.",
-  unknown: "Can't reach the server to look for a newer version (offline?).",
-};
+const STATUS_KEYS = { checking: "statusChecking", latest: "statusLatest", unknown: "statusUnknown" };
 
 /**
  * What the button shows: { label, icon, state, title }. `state` picks the style: "latest" (green)
@@ -52,31 +87,40 @@ const STATUS_TEXT = {
  * the app is not installed, "plain" otherwise. `result`, `current` and `updating` are those of
  * updates.getStatus().
  */
-export function getButtonAppearance({ installed, result, current, updating }) {
+export function getButtonAppearance({ installed, result, current, updating, messages = DEFAULT_MESSAGES }) {
+  const say = (key, values = {}) => formatMessage(messages[key], { app: APP_NAME, ...values });
   const outdated = result === "outdated";
   if (!installed) {
     return {
-      label: updating ? "Updating…" : outdated ? "Update" : "Install",
+      label: say(updating ? "buttonUpdating" : outdated ? "buttonUpdate" : "buttonInstall"),
       icon: "i-install",
       state: outdated ? "update" : "plain",
-      title: outdated ? `A newer version of ${APP_NAME} is available` : `Install ${APP_NAME}; version`,
+      title: say(outdated ? "titleNewer" : "titleInstall"),
     };
   }
-  const version = describeVersion(current);
-  const [icon, state, note] = outdated
-    ? ["i-update", "outdated", "a newer version is available"]
+  const version = describeVersion(current, messages);
+  const [icon, state, noteKey] = outdated
+    ? ["i-update", "outdated", "noteNewer"]
     : result === "latest"
-      ? ["i-check", "latest", "this is the latest version"]
+      ? ["i-check", "latest", "noteLatest"]
       : // Not known (yet): neither green nor red.
-        ["i-install", "plain", result === "checking" ? "looking for a newer version" : "can't look for a newer version"];
-  return { label: updating ? "Updating…" : `v${current.app}`, icon, state, title: `${APP_NAME} ${version}: ${note}` };
+        ["i-install", "plain", result === "checking" ? "noteChecking" : "noteUnknown"];
+  return {
+    label: updating ? say("buttonUpdating") : say("buttonVersion", { version: current.app }),
+    icon,
+    state,
+    title: say("titleInstalled", { version, note: say(noteKey) }),
+  };
 }
 
 /**
  * `updates` is the object of startUpdates() (update.js). The button opens a dialog with the
  * version that runs here, the latest one and "Update now", and with the way to install.
+ * `messages` replaces texts of INSTALL_MESSAGES and UPDATE_MESSAGES (all of them for another language).
  */
-export function startInstallButton({ button, dialog, toast, updates }) {
+export function startInstallButton({ button, dialog, toast, updates, messages = {} }) {
+  const texts = { ...DEFAULT_MESSAGES, ...messages };
+  const say = (key, values = {}) => formatMessage(texts[key], { app: APP_NAME, ...values });
   const standalone = matchMedia("(display-mode: standalone)");
   let deferredPrompt = null;
   let wasInstalled = false;
@@ -86,7 +130,7 @@ export function startInstallButton({ button, dialog, toast, updates }) {
   const installNow = dialog.querySelector("[data-install-now]");
 
   function refreshButton() {
-    const appearance = getButtonAppearance({ ...updates.getStatus(), installed: isInstalled() });
+    const appearance = getButtonAppearance({ ...updates.getStatus(), installed: isInstalled(), messages: texts });
     label.textContent = appearance.label;
     icon.setAttribute("href", `#${appearance.icon}`);
     button.dataset.state = appearance.state;
@@ -97,20 +141,20 @@ export function startInstallButton({ button, dialog, toast, updates }) {
 
   function showVersion(status = updates.getStatus()) {
     refreshButton();
-    dialog.querySelector("[data-version-current]").textContent = describeVersion(status.current);
+    dialog.querySelector("[data-version-current]").textContent = describeVersion(status.current, texts);
     const line = dialog.querySelector("[data-version-status]");
     line.dataset.state = status.updating ? "checking" : status.result;
     line.querySelector("span").textContent = status.updating
-      ? STATUS_TEXT.updating
+      ? say("statusUpdating")
       : status.result === "outdated"
         ? status.latest
-          ? `A newer version is available: ${describeVersion(status.latest)}.`
-          : "A newer version is ready."
-        : STATUS_TEXT[status.result];
+          ? say("statusNewerVersion", { version: describeVersion(status.latest, texts) })
+          : say("statusNewerReady")
+        : say(STATUS_KEYS[status.result]);
     const updateNow = dialog.querySelector("[data-update-now]");
     updateNow.hidden = status.result !== "outdated";
     updateNow.disabled = Boolean(status.updating);
-    updateNow.textContent = status.updating ? "Updating…" : "Update now";
+    updateNow.textContent = say(status.updating ? "buttonUpdating" : "updateNow");
     dialog.querySelector("[data-check-again]").disabled = Boolean(status.updating);
   }
 
@@ -124,7 +168,7 @@ export function startInstallButton({ button, dialog, toast, updates }) {
     wasInstalled = true;
     refreshButton();
     dialog.close?.();
-    toast(`${APP_NAME} is installed. Open it from your apps; it works without internet.`);
+    toast(say("installedToast"));
   });
   standalone.addEventListener("change", refreshButton);
 
@@ -135,7 +179,7 @@ export function startInstallButton({ button, dialog, toast, updates }) {
     refreshButton();
     prompt.prompt();
     const { outcome } = await prompt.userChoice;
-    if (outcome !== "accepted") toast(`Not installed. You can install ${APP_NAME} later with the same button.`);
+    if (outcome !== "accepted") toast(say("notInstalledToast"));
   });
   dialog.querySelector("[data-update-now]").addEventListener("click", () => updates.apply());
   dialog.querySelector("[data-check-again]").addEventListener("click", () => {
@@ -146,7 +190,7 @@ export function startInstallButton({ button, dialog, toast, updates }) {
   button.addEventListener("click", async () => {
     showVersion();
     updates.check().then(showVersion);
-    await openDialog(dialog);
+    await openDialog(dialog, texts);
   });
 
   refreshButton();
@@ -159,22 +203,21 @@ export function startInstallButton({ button, dialog, toast, updates }) {
   };
 }
 
-async function openDialog(dialog) {
+async function openDialog(dialog, texts) {
   const steps = dialog.querySelector("[data-install-steps]");
   const status = dialog.querySelector("[data-offline-status]");
-  steps.innerHTML = getInstallSteps(detectPlatform());
+  // The texts are the app's own (no user input), so they may contain markup.
+  steps.innerHTML = getInstallSteps(detectPlatform(), APP_NAME, texts);
   if (!window.isSecureContext || !("serviceWorker" in navigator)) {
-    steps.innerHTML =
-      `Installing and offline use need a secure connection. Open ${APP_NAME} through an ` +
-      "<b>https://</b> address, or on this computer through <b>localhost</b>.";
-    setStatus(status, "unavailable", "Offline use is not available on this connection.");
+    steps.innerHTML = formatMessage(texts.stepsInsecure, { app: APP_NAME });
+    setStatus(status, "unavailable", texts.offlineUnavailable);
     dialog.showModal();
     return;
   }
-  setStatus(status, "pending", "Preparing offline use…");
+  setStatus(status, "pending", texts.offlinePending);
   dialog.showModal();
   await navigator.serviceWorker.ready;
-  setStatus(status, "ready", "Ready for offline use on this device.");
+  setStatus(status, "ready", texts.offlineStatusReady);
 }
 
 function setStatus(element, state, text) {

@@ -1,6 +1,6 @@
 # Agent instructions
 
-This app follows the **PWA standards 1.0.0**, which define every rule ID used here:
+This app follows the **PWA standards 1.1.0**, which define every rule ID used here:
 https://github.com/MartinThoma/pwa-standards/blob/main/skills/pwa-standards/STANDARDS.md
 If the `pwa-standards` skill is installed, use it; it has the same rules plus the template.
 Read the rules before changing the service worker, update, install, manifest, icons or the
@@ -10,8 +10,11 @@ Makefile. `make check` tells you which rule a change breaks.
 
 - `PRODUCT.md`: the requirements. Read it before a feature change, and update it in the same commit.
 - `DESIGN.md`: the design decisions (visual system, architecture). Update it in the same commit.
-- `src/`: the app. `src/update.js`, `src/install.js` and `sw.js` are the generic PWA plumbing
-  from the standards' template. Don't change them for one app; change the standard instead.
+- `src/`: the app. `src/update.js`, `src/install.js`, `src/i18n.js`, `src/pwa-messages.js` and
+  `sw.js` are the generic PWA plumbing from the standards' template. Don't change them for one
+  app; change the standard instead.
+- `src/messages.js`: the app's own texts in every language it has (UX-06). A new text gets a key
+  there in every language; `index.html` refers to it with `data-i18n`, the code with `say()`.
 - `asset-manifest.js` is generated: run `make manifest`, never edit it.
 
 ## Every change

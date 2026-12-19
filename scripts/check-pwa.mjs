@@ -13,7 +13,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const STANDARDS_VERSION = "1.0.0";
+export const STANDARDS_VERSION = "1.1.0";
 export const STANDARDS_URL = "https://github.com/MartinThoma/pwa-standards/blob/main/skills/pwa-standards/STANDARDS.md";
 
 const REQUIRED_FILES = [
@@ -63,6 +63,22 @@ function listJsFiles(root) {
   visit("");
   return files;
 }
+
+/** The arguments of the first call of `name(` in `code` (up to the matching parenthesis), or null. */
+export function getCallArguments(code, name) {
+  const start = code.search(new RegExp(`(?<!function\\s+)\\b${name}\\(`));
+  if (start < 0) return null;
+  const open = code.indexOf("(", start);
+  let depth = 0;
+  for (let i = open; i < code.length; i++) {
+    if (code[i] === "(") depth++;
+    else if (code[i] === ")" && --depth === 0) return code.slice(open + 1, i);
+  }
+  return null;
+}
+
+// The generic modules define what an app calls; UX-06 looks at the app's own code only.
+const GENERIC_MODULES = new Set(["src/i18n.js", "src/install.js", "src/update.js", "src/pwa-messages.js"]);
 
 /** The local files index.html references (src/href), without query string or fragment. */
 export function listLocalReferences(html) {
@@ -200,6 +216,23 @@ export async function checkApp(root) {
   requireRule("UPD-04", /controllerchange/.test(code), "the page reloads on controllerchange it asked for");
   requireRule("INS-01", /beforeinstallprompt/.test(code) && /Add to Home Screen/i.test(code), "install button with the native prompt and iOS steps");
   requireRule("INS-03", /display-mode: standalone/.test(code) && /appinstalled/.test(code), "the install button knows when the app is installed");
+
+  // UX-06: only for an app that picks a language (calls detectLanguage); one language is fine.
+  const appCode = stripComments(
+    listJsFiles(root)
+      .filter((file) => !GENERIC_MODULES.has(file))
+      .map((file) => readText(root, file))
+      .join("\n"),
+  );
+  if (getCallArguments(appCode, "detectLanguage") !== null) {
+    recommendRule("UX-06", /\bapplyLanguage\(|documentElement\.lang\s*=/.test(appCode), "the page sets <html lang> to the language it shows");
+    const passesMessages = (name) => /\bmessages\b/.test(getCallArguments(appCode, name) ?? "");
+    recommendRule(
+      "UX-06",
+      /\bPWA_MESSAGES\b/.test(appCode) && passesMessages("startUpdates") && passesMessages("startInstallButton"),
+      "the install dialog and update messages get the texts of that language (PWA_MESSAGES)",
+    );
+  }
 
   // UX
   const css = references.filter((ref) => ref.endsWith(".css")).map((ref) => readText(root, ref) ?? "").join("\n");

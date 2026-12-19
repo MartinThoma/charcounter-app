@@ -40,6 +40,11 @@ without an account, an ad or sending the text anywhere.
   Maximums: 1,500 words, 150 sentences, 20 paragraphs, 10,000 characters, so the result stays
   around 10,000 characters and the counts and posts keep up with typing.
 - The text and settings survive reloads, updates and going offline.
+- In the first of the browser's preferred languages that the app has: English, German, French,
+  Spanish, Indonesian or Chinese (Simplified, also for zh-TW/zh-HK); English otherwise. No
+  language switcher. Everything is translated, the install dialog and update messages included;
+  "Lorem ipsum", "X", "Bluesky" and the generated Latin text stay as they are. Numbers use the
+  language's grouping (1,234 / 1.234), counted texts its plural forms.
 - Works offline after the first visit; installable on phones and desktops.
 - The version and whether it is the latest are visible in the install dialog.
 
@@ -48,3 +53,4 @@ without an account, an ad or sending the text anywhere.
 - Posting to X or Bluesky, accounts, sync between devices.
 - Exact parity with X's link detection (it uses the full list of top-level domains).
 - Other platforms (Mastodon, Threads) for now.
+- A translated app name or manifest; the name "Char Counter" is the same everywhere.
